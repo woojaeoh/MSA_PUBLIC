@@ -59,8 +59,7 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
     private String TOKEN_PUBLIC;
 
     // org.egovframe.cloud.common.config.GlobalConstant 값도 같이 변경해주어야 한다.
-//    public static final String AUTHORIZATION_URI = "/member-service" + "/api/v1/authorizations/check";
-    public static final String AUTHORIZATION_URI = "/backend5-service" + "/api/authorizations/check";
+    public static final String AUTHORIZATION_URI = "/member-service" + "/api/v1/authorizations/check";
     public static final String REFRESH_TOKEN_URI = "/user-service" + "/api/v1/users/token/refresh";
 
     /**
@@ -77,7 +76,7 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
         ServerHttpRequest request = context.getExchange().getRequest();
         RequestPath requestPath = request.getPath();
         HttpMethod httpMethod = request.getMethod();
-        //인가 체크하는 api 주소.
+        //인가 체크하는 주소
         String baseUrl =
             APIGATEWAY_HOST + AUTHORIZATION_URI + "?httpMethod=" + httpMethod + "&requestPath="
                 + requestPath;
@@ -97,8 +96,8 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
                 authorizationHeader = authorizations.get(0);
                 String jwt = authorizationHeader.replace("Bearer ", "");
                 String subject = Jwts.parser()
-                                .verifyWith(loadPublicKey(TOKEN_PUBLIC))
-                                .build().parseSignedClaims(jwt).getPayload().getSubject();
+                        .verifyWith(loadPublicKey(TOKEN_PUBLIC))
+                        .build().parseSignedClaims(jwt).getPayload().getSubject();
 
                 // refresh token 요청 시 토큰 검증만 하고 인가 처리 한다.
                 if (REFRESH_TOKEN_URI.equals(requestPath + "")) {
@@ -135,9 +134,9 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
             log.info("Security AuthorizationDecision granted={}", granted);
         } catch (Exception e) {
             log.error("인가 서버에 요청 중 오류 : {}", e.getMessage());
-//            return Mono.just(new AuthorizationDecision(true));
             throw new AuthorizationServiceException("인가 요청시 오류 발생");
         }
+
         return Mono.just(new AuthorizationDecision(granted));
     }
 
